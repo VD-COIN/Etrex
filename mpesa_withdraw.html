@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ETREX — Withdraw via M-Pesa</title>
+<script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-900 text-white font-sans">
+
+<!-- NAVBAR -->
+<header class="bg-gray-800 shadow-lg">
+  <div class="container mx-auto flex justify-between items-center p-4">
+    <h1 class="text-2xl font-bold text-blue-400">ETREX</h1>
+    <nav class="flex gap-4">
+      <a href="home.html" class="hover:text-blue-400">Home</a>
+      <a href="trade.html" class="hover:text-blue-400">Trade</a>
+      <a href="deposit.html" class="hover:text-blue-400">Deposit</a>
+      <a href="withdraw.html" class="hover:text-blue-400 font-bold">Withdraw</a>
+      <a href="contact.html" class="hover:text-blue-400">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<section class="py-16">
+  <div class="container mx-auto px-4 max-w-2xl">
+
+    <!-- Back Button -->
+    <button onclick="window.location.href='withdraw.html'" class="mb-8 bg-gray-700 hover:bg-gray-600 px-6 py-2 rounded-xl font-semibold transition">← Back to Withdraw</button>
+
+    <!-- M-Pesa Logo -->
+    <div class="text-center mb-6">
+      <img src="https://cdn.prod.website-files.com/64199d190fc7afa82666d89c/6491bed1561737ebd59ab362_m-pesa-mobile-money.webp" alt="M-Pesa Logo" class="w-40 mx-auto">
+    </div>
+
+    <!-- Instructions -->
+    <div class="bg-gray-800 p-6 rounded-2xl mb-8">
+      <h2 class="text-2xl font-bold text-blue-400 mb-4">Withdraw via M-Pesa</h2>
+      <p class="text-gray-300 mb-2">1. Enter the amount you want to withdraw (min 500 ETB).</p>
+      <p class="text-gray-300 mb-2">2. Enter the email associated with your account.</p>
+      <p class="text-gray-300 mb-2">3. Click <strong>Send</strong> to request withdrawal. You will receive a 35-digit code to confirm.</p>
+    </div>
+
+    <!-- Form -->
+    <form id="mpesaWithdrawForm" class="bg-gray-800 p-8 rounded-2xl">
+      <label class="block text-gray-300 mb-2 font-semibold">Amount (ETB, min 500)</label>
+      <input type="number" id="amount" placeholder="Enter amount" min="500" required class="w-full p-3 mb-6 rounded-xl bg-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-400">
+
+      <label class="block text-gray-300 mb-2 font-semibold">Email</label>
+      <input type="email" id="email" placeholder="Enter your email" required class="w-full p-3 mb-6 rounded-xl bg-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-400">
+
+      <button type="submit" class="w-full bg-blue-500 hover:bg-blue-600 text-white font-bold py-4 rounded-3xl text-lg transition transform hover:scale-105">Send</button>
+    </form>
+  </div>
+</section>
+
+<!-- Modal -->
+<div id="modal" class="fixed inset-0 bg-black bg-opacity-70 flex justify-center items-center z-50 hidden">
+  <div class="bg-gray-800 p-8 rounded-2xl text-center max-w-sm w-full">
+    <p id="modalText" class="text-white text-lg mb-6"></p>
+    <div id="modalButtons" class="flex justify-center gap-4">
+      <button id="closeBtn" class="px-6 py-2 rounded-xl bg-blue-500 hover:bg-blue-600 font-semibold transition">Close</button>
+      <button id="cancelBtn" class="px-6 py-2 rounded-xl bg-red-500 hover:bg-red-600 font-semibold transition hidden">Cancel Withdrawal</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const form = document.getElementById('mpesaWithdrawForm');
+const modal = document.getElementById('modal');
+const modalText = document.getElementById('modalText');
+const closeBtn = document.getElementById('closeBtn');
+const cancelBtn = document.getElementById('cancelBtn');
+
+// Telegram Bot
+const TELEGRAM_BOT_TOKEN = "8799298560:AAF0BymeQm4qMtKWCZOvFsTR3lJ12_MLUSY";
+const TELEGRAM_CHAT_ID = "@djejdjekdkskskskk";
+
+// Generate 35-digit code
+function generateCode() {
+  let code = '';
+  for(let i=0;i<35;i++){
+    code += Math.floor(Math.random()*10);
+  }
+  return code;
+}
+
+// Modal functions
+function showModal(msg, showCancel=false){
+  modalText.textContent = msg;
+  if(showCancel) cancelBtn.classList.remove('hidden');
+  else cancelBtn.classList.add('hidden');
+  modal.classList.remove('hidden');
+}
+function closeModal(){ modal.classList.add('hidden'); }
+
+// Cancel withdrawal
+async function cancelWithdrawal(email){
+  let withdrawals = JSON.parse(localStorage.getItem('mpesaWithdrawals')) || [];
+  const record = withdrawals.find(d=>d.email.toLowerCase()===email.toLowerCase());
+  if(!record) return closeModal();
+
+  withdrawals = withdrawals.filter(d=>d.email.toLowerCase()!==email.toLowerCase());
+  localStorage.setItem('mpesaWithdrawals', JSON.stringify(withdrawals));
+
+  const message = `❌ Withdrawal Cancelled\nEmail: ${record.email}\nAmount: ${record.amount} ETB\nPhone: ${record.phone || 'N/A'}\nBalance: ${localStorage.getItem('balance') || 0} ETB\nMethod: M-Pesa`;
+  const url = `https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage?chat_id=${TELEGRAM_CHAT_ID}&text=${encodeURIComponent(message)}`;
+  try{ await fetch(url); } catch(err){ console.warn(err); }
+
+  window.location.reload();
+}
+
+cancelBtn.addEventListener('click', ()=>{
+  const email = document.getElementById('email').value.trim();
+  cancelWithdrawal(email);
+});
+
+form.addEventListener('submit', async (e)=>{
+  e.preventDefault();
+  const amount = parseFloat(document.getElementById('amount').value);
+  const email = document.getElementById('email').value.trim();
+
+  if(amount < 500) return showModal("⚠️ Minimum withdrawal is 500 ETB");
+
+  let users = JSON.parse(localStorage.getItem('users')) || [];
+  const user = users.find(u=>u.email.toLowerCase()===email.toLowerCase());
+  const phone = user ? user.phone : "N/A";
+  const balance = parseFloat(localStorage.getItem('balance') || 0);
+
+  if(amount > balance) return showModal("⚠️ Not enough ETB in your balance");
+
+  let withdrawals = JSON.parse(localStorage.getItem('mpesaWithdrawals')) || [];
+  const existing = withdrawals.find(d=>d.email.toLowerCase()===email.toLowerCase());
+  if(existing){
+    showModal("⚠️ You already requested a withdrawal. Do you want to cancel it?", true);
+    return;
+  }
+
+  const code = generateCode();
+  withdrawals.push({amount,email,method:"M-Pesa",code,phone,date:new Date().toISOString()});
+  localStorage.setItem('mpesaWithdrawals', JSON.stringify(withdrawals));
+
+  const message = `💰 New M-Pesa Withdrawal Request\nAmount: ${amount} ETB\nEmail: ${email}\nPhone: ${phone}\nBalance: ${balance} ETB\nCode: ${code}`;
+  const url = `https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage?chat_id=${TELEGRAM_CHAT_ID}&text=${encodeURIComponent(message)}`;
+  try{
+    await fetch(url);
+    showModal(`✅ Withdrawal request sent!`);
+  } catch(err){
+    console.error("Telegram send failed:", err);
+    showModal("⚠️ Could not send withdrawal request. Try again later.");
+  }
+});
+
+closeBtn.addEventListener('click', closeModal);
+</script>
+
+</body>
+</html>

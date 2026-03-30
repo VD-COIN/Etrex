@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>ETREX — Welcome</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  /* Body background: futuristic space gradient */
+  body {
+    margin: 0;
+    font-family: 'Inter', sans-serif;
+    background: radial-gradient(circle at 20% 30%, #0f0c29, #302b63, #24243e);
+    overflow: hidden;
+    color: #f8fafc;
+  }
+
+  /* Floating stars effect */
+  .star {
+    position: absolute;
+    background: white;
+    border-radius: 50%;
+    opacity: 0.6;
+    animation: floatStar linear infinite;
+  }
+
+  @keyframes floatStar {
+    0% { transform: translateY(0) translateX(0); opacity: 0.6; }
+    50% { transform: translateY(-50px) translateX(30px); opacity: 0.9; }
+    100% { transform: translateY(0) translateX(0); opacity: 0.6; }
+  }
+
+  /* Hero text gradient */
+  .hero-title {
+    font-size: 5rem;
+    font-weight: 900;
+    background: linear-gradient(90deg, #0ea5e9, #3b82f6, #6366f1);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-shadow: 0 0 15px rgba(14,165,233,0.7);
+  }
+
+  .hero-subtitle {
+    font-size: 1.25rem;
+    color: #cbd5e1;
+  }
+
+  /* Glassmorphism CTA card */
+  .cta-card {
+    background: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(15px);
+    border-radius: 1rem;
+    padding: 2rem;
+    text-align: center;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.3);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+  }
+  .cta-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 40px rgba(14,165,233,0.5);
+  }
+
+  .btn-primary {
+    background: linear-gradient(90deg, #0ea5e9, #3b82f6);
+    padding: 0.75rem 2rem;
+    border-radius: 1rem;
+    font-weight: 600;
+    transition: all 0.3s ease;
+  }
+  .btn-primary:hover {
+    transform: scale(1.05);
+    box-shadow: 0 0 20px rgba(14,165,233,0.6);
+  }
+
+  .btn-secondary {
+    border: 2px solid #3b82f6;
+    padding: 0.75rem 2rem;
+    border-radius: 1rem;
+    font-weight: 600;
+    color: #3b82f6;
+    transition: all 0.3s ease;
+  }
+  .btn-secondary:hover {
+    background: rgba(59,130,246,0.1);
+    transform: scale(1.05);
+  }
+</style>
+</head>
+<body class="relative flex items-center justify-center min-h-screen px-4">
+
+<!-- Floating stars -->
+<script>
+  const starCount = 80;
+  for(let i=0;i<starCount;i++){
+    const star = document.createElement('div');
+    star.classList.add('star');
+    const size = Math.random()*2+1;
+    star.style.width = size+'px';
+    star.style.height = size+'px';
+    star.style.top = Math.random()*100+'%';
+    star.style.left = Math.random()*100+'%';
+    star.style.animationDuration = (10+Math.random()*20)+'s';
+    document.body.appendChild(star);
+  }
+</script>
+
+<!-- HERO SECTION -->
+<section class="relative z-10 flex flex-col items-center justify-center text-center space-y-6">
+
+  <!-- Title -->
+  <h1 class="hero-title">ETREX</h1>
+
+  <!-- Subtitle -->
+  <p class="hero-subtitle max-w-2xl">
+    Ethiopia’s most professional trading platform. Safe, simple, and designed for your success.
+  </p>
+
+  <!-- Glass CTA Card -->
+  <div class="cta-card mt-6 flex flex-col gap-4 sm:flex-row justify-center items-center">
+    <a href="signup.html" class="btn-primary text-lg">Create Account</a>
+    <a href="login.html" class="btn-secondary text-lg">Sign In</a>
+  </div>
+
+  <!-- Info -->
+  <p class="text-gray-400 text-sm mt-4">
+    Join 7,000+ Ethiopian traders confidently using ETREX.
+  </p>
+
+</section>
+
+</body>
+</html>

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ETREX — Withdraw</title>
+<script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-900 text-white font-sans">
+
+<!-- NAVBAR -->
+<header class="bg-gray-800 shadow-lg">
+  <div class="container mx-auto flex justify-between items-center p-4">
+    <h1 class="text-2xl font-bold text-blue-400">ETREX</h1>
+    <nav class="flex gap-4">
+      <a href="home.html" class="hover:text-blue-400">Home</a>
+      <a href="trade.html" class="hover:text-blue-400">Trade</a>
+      <a href="deposit.html" class="hover:text-blue-400">Deposit</a>
+      <a href="withdraw.html" class="hover:text-blue-400 font-bold">Withdraw</a>
+      <a href="contact.html" class="hover:text-blue-400">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<!-- WITHDRAW SECTION -->
+<section class="py-16">
+  <div class="container mx-auto px-4 max-w-2xl text-center">
+
+    <h2 class="text-3xl font-bold text-blue-400 mb-12">Withdraw Funds</h2>
+
+    <!-- Withdraw Options -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-12">
+      <button onclick="window.location.href='telebirr.html'" class="bg-green-500 hover:bg-green-600 text-white font-bold py-8 rounded-3xl text-xl transition transform hover:scale-105">
+        Withdraw by Telebirr
+      </button>
+
+      <button onclick="window.location.href='mpesa_withdraw.html'" class="bg-yellow-500 hover:bg-yellow-600 text-white font-bold py-8 rounded-3xl text-xl transition transform hover:scale-105">
+        Withdraw by M-Pesa
+      </button>
+    </div>
+
+    <!-- Verify Withdrawal -->
+    <button onclick="window.location.href='verify_withdrawal.html'" class="w-full bg-blue-500 hover:bg-blue-600 text-white font-bold py-6 rounded-3xl text-lg transition transform hover:scale-105">
+      Verify Withdrawal
+    </button>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="bg-gray-900 text-gray-400 py-10 mt-16">
+  <div class="container mx-auto px-4 grid grid-cols-1 md:grid-cols-3 gap-8">
+    <div>
+      <h4 class="font-bold text-white text-lg mb-2">ETREX</h4>
+      <p>Simple and secure trading platform for Ethiopians in ETB.</p>
+    </div>
+    <div>
+      <h4 class="font-bold text-white text-lg mb-2">Quick Links</h4>
+      <ul class="space-y-1">
+        <li><a href="home.html" class="hover:text-blue-400">Home</a></li>
+        <li><a href="trade.html" class="hover:text-blue-400">Trade</a></li>
+        <li><a href="deposit.html" class="hover:text-blue-400">Deposit</a></li>
+        <li><a href="withdraw.html" class="hover:text-blue-400">Withdraw</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4 class="font-bold text-white text-lg mb-2">Contact</h4>
+      <p>Email: Etrex2026@gmail.com</p>
+      <p>Address: Addis Ababa, Ethiopia</p>
+    </div>
+  </div>
+  <div class="text-center mt-8 text-gray-500">&copy; 2026 ETREX. All rights reserved.</div>
+</footer>
+
+</body>
+</html>

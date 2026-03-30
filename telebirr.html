@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Coming Soon</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  /* Animation: pulse and fade in/out */
+  @keyframes pulseFade {
+    0%, 100% { opacity: 0.2; transform: scale(0.95); }
+    50% { opacity: 1; transform: scale(1.05); }
+  }
+  .animated-text {
+    animation: pulseFade 2s infinite;
+  }
+</style>
+</head>
+<body class="bg-gray-900 text-white font-sans min-h-screen flex flex-col">
+
+  <!-- HEADER -->
+  <header class="bg-gray-800 border-b border-gray-700 p-4 flex justify-between items-center">
+    <h1 class="text-2xl font-bold">ETREX AMD</h1>
+    <div class="flex gap-4 items-center">
+      <button class="bg-blue-600 hover:bg-blue-700 px-4 py-2 rounded-lg" onclick="location.href='home.html'">Home</button>
+      <button class="bg-blue-600 hover:bg-blue-700 px-4 py-2 rounded-lg" onclick="location.href='deposit.html'">Deposit</button>
+      <button class="bg-red-600 hover:bg-red-700 px-4 py-2 rounded-lg" onclick="location.href='withdraw.html'">Withdraw</button>
+      <div class="bg-white/10 px-4 py-2 rounded-full font-semibold">Balance: <span id="balance">0</span></div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main class="flex-1 flex items-center justify-center">
+    <div class="text-center">
+      <h2 class="text-4xl font-bold text-yellow-400 animated-text">Not Available Now</h2>
+      <p class="text-gray-300 mt-2">This feature is coming soon!</p>
+    </div>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="bg-gray-800 border-t border-gray-700 p-4 text-center text-gray-400">
+    &copy; 2026 ETREX AMD. All rights reserved.
+  </footer>
+
+</body>
+</html>

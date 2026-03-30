@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ETREX</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns"></script>
+</head>
+<body class="bg-gray-900 text-white font-sans min-h-screen flex flex-col">
+
+<!-- HEADER -->
+<header class="bg-gray-800 border-b border-gray-700 p-4 flex justify-between items-center">
+  <h1 class="text-2xl font-bold">ETREX</h1>
+  <div class="flex gap-4 items-center">
+    <button class="bg-blue-600 hover:bg-blue-700 px-4 py-2 rounded-lg" onclick="location.href='home.html'">Home</button>
+    <button class="bg-blue-600 hover:bg-blue-700 px-4 py-2 rounded-lg" onclick="location.href='deposit.html'">Deposit</button>
+    <button class="bg-red-600 hover:bg-red-700 px-4 py-2 rounded-lg" onclick="location.href='withdraw.html'">Withdraw</button>
+    <div class="bg-white/10 px-4 py-2 rounded-full font-semibold">Balance: <span id="balance">0</span></div>
+  </div>
+</header>
+
+<!-- MODAL -->
+<div id="modal" class="fixed inset-0 bg-black/50 flex items-center justify-center hidden z-50">
+  <div class="bg-gray-800 p-6 rounded-xl text-white w-80 text-center">
+    <p id="modalText" class="font-bold text-lg"></p>
+    <button class="mt-4 bg-blue-600 px-4 py-2 rounded" onclick="closeModal()">Close</button>
+  </div>
+</div>
+
+<!-- MAIN CONTENT -->
+<main class="flex-1 flex flex-col lg:flex-row gap-4 p-4">
+
+  <!-- LEFT PANEL: Chart + Asset/Interval -->
+  <section class="flex-1 bg-white/10 rounded-xl p-4 shadow-lg flex flex-col gap-4">
+    <div class="flex justify-between items-center gap-4 mb-2">
+      <div>
+        <label class="text-gray-300">Asset:</label>
+        <select id="assetSelect" class="bg-gray-800 text-white px-2 py-1 rounded">
+          <option value="USD-EUR">USD-EUR</option>
+          <option value="GOLD-USD">GOLD-USD</option>
+          <option value="GBP-USD">GBP-USD</option>
+        </select>
+      </div>
+      <div>
+        <label class="text-gray-300">Interval:</label>
+        <select id="intervalSelect" class="bg-gray-800 text-white px-2 py-1 rounded">
+          <option value="10000">10 sec</option>
+          <option value="20000">20 sec</option>
+          <option value="30000">30 sec</option>
+          <option value="60000">1 min</option>
+          <option value="300000">5 min</option>
+        </select>
+      </div>
+      <div class="text-gray-300 font-bold">Current: <span id="currentPrice">--</span></div>
+    </div>
+
+    <canvas id="chart" class="flex-1 rounded-lg"></canvas>
+
+    <div class="flex justify-between mt-2 text-sm text-gray-300">
+      <div>Last Trade: <span id="lastTrade">--</span></div>
+      <div>Trend: <span id="trend">--</span></div>
+    </div>
+  </section>
+
+  <!-- RIGHT PANEL: Bet + Analysis + Trade History -->
+  <aside class="w-full lg:w-96 bg-white/10 rounded-xl p-4 shadow-lg flex flex-col gap-4">
+
+    <!-- BET PANEL -->
+    <h2 class="font-bold text-xl">Place Amount</h2>
+    <div class="flex flex-col gap-2">
+      <label class="text-gray-300">Amount</label>
+      <input type="number" id="betAmount" value="100" class="px-3 py-2 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-400">
+    </div>
+    <div class="flex flex-col gap-2">
+      <label class="text-gray-300">Duration</label>
+      <select id="betPeriod" class="px-3 py-2 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-400">
+        <option value="10">10 sec</option>
+        <option value="20">20 sec</option>
+        <option value="30">30 sec</option>
+        <option value="60">1 min</option>
+        <option value="300">5 min</option>
+      </select>
+    </div>
+    <div class="flex gap-4 mt-4">
+      <button class="bg-green-500 hover:bg-green-600 px-6 py-3 rounded-lg font-semibold w-1/2" onclick="startBet('UP')">UP</button>
+      <button class="bg-red-500 hover:bg-red-600 px-6 py-3 rounded-lg font-semibold w-1/2" onclick="startBet('DOWN')">DOWN</button>
+    </div>
+    <div class="mt-4 text-center font-bold text-lg text-yellow-400" id="countdown"></div>
+<div class="text-center font-bold text-md text-blue-400" id="betDirection"></div>
+    <!-- ANALYSIS PANEL -->
+    <div class="bg-white/10 rounded-xl p-3 flex-1">
+      <h3 class="font-bold text-lg mb-2">Analysis</h3>
+      <ul class="text-gray-300 text-sm space-y-1">
+        <li>MA(5): <span id="ma5">--</span></li>
+        <li>EMA(20): <span id="ema20">--</span></li>
+        <li>RSI(14): <span id="rsi14">--</span></li>
+        <li>Trend: <span id="trendAnalysis">--</span></li>
+      </ul>
+    </div>
+
+    <!-- TRADE HISTORY -->
+    <div class="bg-white/10 rounded-xl p-3 mt-4 overflow-y-auto h-40">
+      <h3 class="font-bold mb-2">Trade History</h3>
+      <table class="w-full text-sm text-gray-300">
+        <thead>
+          <tr>
+            <th>Time</th><th>Asset</th><th>Dir</th><th>Entry</th><th>Exit</th><th>P/L</th>
+          </tr>
+        </thead>
+        <tbody id="tradeHistory"></tbody>
+      </table>
+    </div>
+
+  </aside>
+</main>
+
+<!-- FOOTER -->
+<footer class="bg-gray-800 border-t border-gray-700 p-4 flex flex-col lg:flex-row gap-4">
+  <div class="flex-1 bg-white/10 rounded-xl p-4">
+    <h3 class="font-bold text-lg mb-2">Market Info</h3>
+    <ul class="text-gray-300 text-sm">
+      <li>Open: <span id="openPrice">--</span></li>
+      <li>High: <span id="highPrice">--</span></li>
+      <li>Low: <span id="lowPrice">--</span></li>
+      <li>Close: <span id="closePrice">--</span></li>
+      <li>Volume: <span id="volume">--</span></li>
+      <li>Change %: <span id="changePercent">--</span></li>
+    </ul>
+  </div>
+  <div class="flex-1 bg-white/10 rounded-xl p-4">
+    <h3 class="font-bold text-lg mb-2">Order Book</h3>
+    <div class="grid grid-cols-2 text-sm text-gray-300">
+      <div>
+        <h4 class="font-semibold mb-1">Bids</h4>
+        <ul id="bids"></ul>
+      </div>
+      <div>
+        <h4 class="font-semibold mb-1">Asks</h4>
+        <ul id="asks"></ul>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+// --- STORAGE ---
+function saveBalance(){ localStorage.setItem("balance", balance); }
+function loadBalance(){ return parseFloat(localStorage.getItem("balance")) || 0; }
+function saveHistory(){ localStorage.setItem("tradeHistory", JSON.stringify(tradeHistory)); }
+function loadHistory(){ return JSON.parse(localStorage.getItem("tradeHistory")) || []; }
+
+// --- ASSETS ---
+const assets = {
+  "USD-EUR": { base:1, range:0.02 },
+  "GOLD-USD": { base:1900, range:20 },
+  "GBP-USD": { base:1.25, range:0.03 }
+};
+let selectedAsset = "USD-EUR";
+let lastPrice = assets[selectedAsset].base;
+let historyData = [];
+const MAX_POINTS = 100;
+const viewWindow = 15000;
+
+// 🔥 ADD THIS
+let drainMode = false;
+
+// --- BALANCE & HISTORY ---
+let balance = loadBalance();
+document.getElementById("balance").innerText = balance;
+
+let tradeHistory = loadHistory();
+function renderHistory(){
+  const tbody = document.getElementById("tradeHistory");
+  tbody.innerHTML = "";
+  tradeHistory.forEach(t=>{
+    tbody.innerHTML += `<tr>
+      <td>${t.time}</td>
+      <td>${t.asset}</td>
+      <td>${t.dir}</td>
+      <td>${t.entry.toFixed(5)}</td>
+      <td>${t.exit.toFixed(5)}</td>
+      <td>${t.pl.toFixed(2)}</td>
+    </tr>`;
+  });
+}
+renderHistory();
+
+// --- CHART ---
+let betting=false, viewOffset=0, entryLine=null;
+const chart = new Chart(document.getElementById("chart"), {
+  type:"line",
+  data:{labels:[], datasets:[{label:"Price", data:[], borderColor:"#00e5ff", tension:0.3}]},
+  options:{
+    animation:{duration:200},
+    plugins:{legend:{labels:{color:"#fff"}}},
+    scales:{x:{type:"time", ticks:{color:"#fff"}}, y:{ticks:{color:"#fff"}}}
+  },
+  plugins:[{
+    id:'entryLinePlugin',
+    afterDraw: (chart)=>{
+      if(entryLine!==null){
+        const y=chart.scales.y.getPixelForValue(entryLine);
+        const ctx=chart.ctx;
+        ctx.save();
+        ctx.strokeStyle='red';
+        ctx.setLineDash([6,6]);
+        ctx.beginPath();
+        ctx.moveTo(chart.chartArea.left, y);
+        ctx.lineTo(chart.chartArea.right, y);
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+  }]
+});
+
+// --- PRICE GENERATION LOGIC ---
+function nextPrice(){
+  if(!betting){
+    const asset = assets[selectedAsset];
+    const change = (Math.random()-0.5)*asset.range;
+    lastPrice = parseFloat((lastPrice*(1+change/asset.base)).toFixed(5));
+  } else {
+
+    // 🔥 ADD DRAIN EFFECT
+    if(drainMode){
+      lastPrice -= Math.random()*0.003; // push down
+    } else if(balance < 300){
+      lastPrice += Math.random()*0.001;
+    } else {
+      lastPrice -= Math.random()*0.002;
+    }
+  }
+
+  const now = Date.now();
+  historyData.push({price:lastPrice, time: now});
+  if(historyData.length > MAX_POINTS) historyData.shift();
+
+  chart.data.labels = historyData.map(d=>d.time);
+  chart.data.datasets[0].data = historyData.map(d=>d.price);
+
+  const latest = historyData.at(-1).time;
+  if(viewOffset===0){
+    chart.options.scales.x.max = latest;
+    chart.options.scales.x.min = latest - viewWindow;
+  }
+
+  document.getElementById("currentPrice").innerText = lastPrice.toFixed(5);
+  document.getElementById("lastTrade").innerText = lastPrice.toFixed(5);
+}
+
+// --- PRELOAD ---
+function preload(){
+  const now = Date.now();
+  const asset = assets[selectedAsset];
+  historyData = [];
+  lastPrice = asset.base;
+  for(let i=MAX_POINTS;i>0;i--){
+    const change = (Math.random()-0.5)*asset.range;
+    lastPrice = parseFloat((lastPrice*(1+change/asset.base)).toFixed(5));
+    historyData.push({price:lastPrice, time: now-i*1000});
+  }
+  chart.update();
+}
+
+// --- TRADE HISTORY ---
+function addTrade(asset, dir, entry, exit, amount){
+  const pl = (dir==="UP"?exit-entry:entry-exit)*amount;
+  tradeHistory.unshift({time:new Date().toLocaleTimeString(), asset, dir, entry, exit, pl});
+  saveHistory();
+  renderHistory();
+}
+
+// --- BETTING ---
+function startBet(dir){
+  if(betting) return showModal("⚠️ Wait for the current bet to finish");
+
+  let bet = +document.getElementById("betAmount").value;
+  let time = +document.getElementById("betPeriod").value;
+
+  if(bet > balance) return showModal("⚠️ Not enough balance to place this bet");
+
+  betting = true;
+  
+  document.getElementById("betDirection").innerText = "Trade: " + dir;
+  let entry = lastPrice;
+  entryLine = entry;
+  chart.update();
+
+  let t = time;
+  let interval = setInterval(()=>{
+    t--;
+    document.getElementById("countdown").innerText = t+"s";
+
+    if(t<=0){
+      clearInterval(interval);
+      finish(entry, dir, bet);
+    }
+  },1000);
+}
+
+// --- FINISH ---
+function finish(entry, dir, bet){
+  betting=false;
+  entryLine=null;
+  chart.update();
+
+  let exitPrice = lastPrice;
+  let win = false;
+
+  // 🔥 ACTIVATE DRAIN MODE
+  if(balance >= 300){
+    drainMode = true;
+  }
+
+  if(drainMode){
+    // ❌ ALWAYS LOSE
+    win = false;
+
+    if(dir==="UP"){
+      exitPrice = entry * (1 - 0.02);
+    } else {
+      exitPrice = entry * (1 + 0.02);
+    }
+
+    balance -= bet;
+
+    // 🔥 STOP at zero
+    if(balance <= 0){
+      balance = 0;
+      drainMode = false;
+    }
+
+  } else {
+
+    // ORIGINAL LOGIC (unchanged)
+    if(balance < 300){
+      win = Math.random() > 0.2;
+      if(win) exitPrice = entry * (1 + Math.random()*0.01);
+      else exitPrice = entry * (1 - Math.random()*0.01);
+    } else {
+      win = Math.random() < 0.2;
+      if(win) exitPrice = entry * (1 + Math.random()*0.01);
+      else exitPrice = entry * (1 - Math.random()*0.02);
+    }
+
+    balance += win ? bet : -bet;
+  }
+
+  document.getElementById("balance").innerText = balance.toFixed(2);
+  saveBalance();
+  addTrade(selectedAsset, dir, entry, exitPrice, bet);
+
+  showModal(win ? "🎉 WIN ✅" : "❌ LOSE");
+  document.getElementById("betDirection").innerText = "";
+}
+
+// --- MODAL ---
+function showModal(msg){
+  document.getElementById("modalText").innerText = msg;
+  document.getElementById("modal").classList.remove("hidden");
+}
+function closeModal(){
+  document.getElementById("modal").classList.add("hidden");
+}
+
+// --- EVENTS ---
+document.getElementById("assetSelect").addEventListener("change", e=>{
+  selectedAsset=e.target.value;
+  preload();
+});
+document.getElementById("intervalSelect").addEventListener("change", updateMarketInfo);
+
+// --- MARKET & ORDER UPDATE ---
+function updateMarketInfo(){
+  const now = Date.now();
+  const interval = +document.getElementById("intervalSelect").value;
+  const recent = historyData.filter(d=>d.time >= now - interval);
+  if(recent.length===0) return;
+
+  const open = recent[0].price;
+  const close = recent.at(-1).price;
+  const high = Math.max(...recent.map(d=>d.price));
+  const low = Math.min(...recent.map(d=>d.price));
+  const volume = recent.length;
+  const changePercent = ((close-open)/open*100).toFixed(2);
+
+  document.getElementById("openPrice").innerText=open.toFixed(5);
+  document.getElementById("closePrice").innerText=close.toFixed(5);
+  document.getElementById("highPrice").innerText=high.toFixed(5);
+  document.getElementById("lowPrice").innerText=low.toFixed(5);
+  document.getElementById("volume").innerText=volume;
+  document.getElementById("changePercent").innerText=changePercent+"%";
+
+  const trend = close>open?"Up":(close<open?"Down":"Neutral");
+  document.getElementById("trend").innerText = trend;
+  document.getElementById("trendAnalysis").innerText = trend;
+
+  const ma5 = recent.slice(-5).reduce((a,b)=>a+b.price,0)/Math.min(5,recent.length);
+  document.getElementById("ma5").innerText = ma5.toFixed(5);
+
+  const ema20 = calculateEMA(recent.map(d=>d.price),20);
+  document.getElementById("ema20").innerText = ema20.toFixed(5);
+
+  const rsi14 = calculateRSI(recent.map(d=>d.price),14);
+  document.getElementById("rsi14").innerText = rsi14.toFixed(2);
+}
+
+// --- INDICATORS ---
+function calculateEMA(data,period){
+  let k=2/(period+1), ema=data[0];
+  for(let i=1;i<data.length;i++) ema=data[i]*k+ema*(1-k);
+  return ema;
+}
+function calculateRSI(data,period){
+  if(data.length<period)return 50;
+  let gains=0, losses=0;
+  for(let i=data.length-period;i<data.length-1;i++){
+    const change=data[i+1]-data[i];
+    if(change>0) gains+=change;
+    else losses+=Math.abs(change);
+  }
+  if(gains+losses===0) return 50;
+  return 100-(100/(1+gains/losses));
+}
+
+// --- ORDER BOOK ---
+function updateOrderBook(){
+  const bids=[], asks=[];
+  for(let i=0;i<5;i++){
+    bids.push(`${Math.floor(Math.random()*100)} @ ${(lastPrice-0.01*i).toFixed(5)}`);
+    asks.push(`${Math.floor(Math.random()*100)} @ ${(lastPrice+0.01*i).toFixed(5)}`);
+  }
+  document.getElementById("bids").innerHTML = bids.map(b=>`<li>${b}</li>`).join('');
+  document.getElementById("asks").innerHTML = asks.map(a=>`<li>${a}</li>`).join('');
+}
+
+// --- INIT ---
+preload();
+updateMarketInfo();
+updateOrderBook();
+
+// --- MAIN LOOP ---
+setInterval(()=>{
+  nextPrice();
+  chart.update('none');
+  updateMarketInfo();
+  updateOrderBook();
+}, 1000);
+
+</script>
+</body>
+</html>

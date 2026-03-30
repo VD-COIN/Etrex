@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ETREX — Deposit</title>
+<script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-900 text-white font-sans">
+
+<!-- NAVBAR -->
+<header class="bg-gray-800 shadow-lg">
+  <div class="container mx-auto flex justify-between items-center p-4">
+    <h1 class="text-2xl font-bold text-blue-400">ETREX</h1>
+    <nav class="flex gap-4">
+      <a href="home.html" class="hover:text-blue-400">Home</a>
+      <a href="trade.html" class="hover:text-blue-400">Trade</a>
+      <a href="deposit.html" class="hover:text-blue-400 font-bold">Deposit</a>
+      <a href="withdraw.html" class="hover:text-blue-400">Withdraw</a>
+      <a href="contact.html" class="hover:text-blue-400">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<!-- HERO -->
+<section class="bg-gray-900 py-20">
+  <div class="container mx-auto px-4 text-center">
+    <h2 class="text-5xl font-bold text-white mb-4">Deposit ETB</h2>
+    <p class="text-gray-300 text-lg mb-12">Choose your preferred payment method and deposit securely.</p>
+
+    <!-- Deposit Options -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-12 max-w-4xl mx-auto">
+      
+      <!-- Telebirr -->
+      <div onclick="window.location.href='telebirr.html'" class="bg-gray-800 p-8 rounded-2xl cursor-pointer hover:bg-gray-700 transition flex flex-col items-center">
+        <img src="https://ai-i2.infcdn.net/icons_siandroid/jpg/200/16931/16931854.jpg" alt="Telebirr" class="w-32 mb-4">
+        <h3 class="text-2xl font-bold text-blue-400">Deposit via Telebirr</h3>
+        <p class="text-gray-300 mt-2 text-center">Quick and easy deposits using your Telebirr account.</p>
+      </div>
+
+      <!-- M-Pesa -->
+      <div onclick="window.location.href='mpesa.html'" class="bg-gray-800 p-8 rounded-2xl cursor-pointer hover:bg-gray-700 transition flex flex-col items-center">
+        <img src="https://cdn.prod.website-files.com/64199d190fc7afa82666d89c/6491bed1561737ebd59ab362_m-pesa-mobile-money.webp" alt="M-Pesa" class="w-32 mb-4">
+        <h3 class="text-2xl font-bold text-blue-400">Deposit via M-Pesa</h3>
+        <p class="text-gray-300 mt-2 text-center">Deposit safely with your M-Pesa account in ETB.</p>
+      </div>
+
+    </div>
+
+    <!-- Verify Payment Button -->
+    <div class="mt-16">
+      <a href="verify.html" class="bg-blue-500 hover:bg-blue-600 px-12 py-5 rounded-3xl font-bold text-2xl shadow-lg inline-block transition transform hover:scale-105">Verify Payment</a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="bg-gray-900 text-gray-400 py-10 mt-20">
+  <div class="container mx-auto px-4 grid grid-cols-1 md:grid-cols-3 gap-8">
+    <div>
+      <h4 class="font-bold text-white text-lg mb-2">ETREX</h4>
+      <p>Simple and secure trading platform for Ethiopians in ETB.</p>
+    </div>
+    <div>
+      <h4 class="font-bold text-white text-lg mb-2">Quick Links</h4>
+      <ul class="space-y-1">
+        <li><a href="home.html" class="hover:text-blue-400">Home</a></li>
+        <li><a href="trade.html" class="hover:text-blue-400">Trade</a></li>
+        <li><a href="deposit.html" class="hover:text-blue-400">Deposit</a></li>
+        <li><a href="withdraw.html" class="hover:text-blue-400">Withdraw</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4 class="font-bold text-white text-lg mb-2">Contact</h4>
+      <p>Email: Etrex2026@gmail.com</p>
+      <p>Address: Addis Ababa, Ethiopia</p>
+    </div>
+  </div>
+  <div class="text-center mt-8 text-gray-500">&copy; 2026 ETREX. All rights reserved.</div>
+</footer>
+
+</body>
+</html>

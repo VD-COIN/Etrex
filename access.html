@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Secure Access Terminal</title>
+<style>
+  /* BODY STYLING */
+  body {
+    background-color: black;
+    color: #00ff00;
+    font-family: 'Courier New', Courier, monospace;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  /* TERMINAL BOX */
+  #terminal {
+    width: 80%;
+    max-width: 900px;
+    background-color: #000000dd;
+    padding: 30px;
+    border: 2px solid #00ff00;
+    border-radius: 10px;
+    box-shadow: 0 0 30px #00ff00;
+  }
+
+  /* INDIVIDUAL LINES */
+  .line {
+    opacity: 0;
+    margin: 5px 0;
+    white-space: pre; /* preserve spacing */
+    font-size: 1.2em;
+  }
+
+  /* ACCESS GRANTED STYLE */
+  #access {
+    font-size: 2.5em;
+    text-align: center;
+    margin-top: 20px;
+    color: #ff0000;
+    text-shadow: 0 0 10px #ff0000, 0 0 20px #ff0000;
+    display: none;
+    animation: glow 1s infinite alternate;
+  }
+
+  @keyframes glow {
+    from { text-shadow: 0 0 10px #ff0000, 0 0 20px #ff0000; }
+    to { text-shadow: 0 0 20px #ff0000, 0 0 40px #ff0000; }
+  }
+</style>
+</head>
+<body>
+
+<div id="terminal">
+  <div class="line" id="line1"></div>
+  <div class="line" id="line2"></div>
+  <div class="line" id="line3"></div>
+  <div class="line" id="line4"></div>
+  <div class="line" id="line5"></div>
+  <div id="access">ACCESS GRANTED</div>
+</div>
+
+<script>
+// THE LINES TO DISPLAY
+const lines = [
+  "Initializing system...",
+  "Checking server connection...",
+  "Inserting configuration files...",
+  "Running diagnostics...",
+  "Verifying security protocols..."
+];
+
+// TYPEWRITER FUNCTION
+function typeLine(lineElement, text, speed = 50) {
+  return new Promise((resolve) => {
+    let i = 0;
+    lineElement.style.opacity = 1;
+    const interval = setInterval(() => {
+      lineElement.textContent += text[i];
+      i++;
+      if (i >= text.length) {
+        clearInterval(interval);
+        resolve(); // Finished typing
+      }
+    }, speed);
+  });
+}
+
+// DISPLAY LINES STEP BY STEP
+async function runTerminal() {
+  for (let i = 0; i < lines.length; i++) {
+    const lineEl = document.getElementById(`line${i+1}`);
+    await typeLine(lineEl, lines[i], 50); // typing speed
+    await new Promise(r => setTimeout(r, 500)); // small pause after each line
+  }
+  // Show ACCESS GRANTED
+  document.getElementById('access').style.display = 'block';
+
+  // Redirect after 2 seconds
+  setTimeout(() => {
+    window.location.href = "home.html";
+  }, 2000);
+}
+
+// RUN TERMINAL
+runTerminal();
+</script>
+
+</body>
+</html>

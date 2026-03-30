@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ETREX — Verify Payment</title>
+<script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-900 text-white font-sans">
+
+<!-- NAVBAR -->
+<header class="bg-gray-800 shadow-lg">
+  <div class="container mx-auto flex justify-between items-center p-4">
+    <h1 class="text-2xl font-bold text-blue-400">ETREX</h1>
+    <nav class="flex gap-4">
+      <a href="home.html" class="hover:text-blue-400">Home</a>
+      <a href="trade.html" class="hover:text-blue-400">Trade</a>
+      <a href="deposit.html" class="hover:text-blue-400 font-bold">Deposit</a>
+      <a href="withdraw.html" class="hover:text-blue-400">Withdraw</a>
+      <a href="contact.html" class="hover:text-blue-400">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<!-- VERIFY SECTION -->
+<section class="py-16">
+  <div class="container mx-auto px-4 max-w-xl">
+
+    <!-- Back Button -->
+    <button onclick="window.location.href='deposit.html'" class="mb-8 bg-gray-700 hover:bg-gray-600 px-6 py-2 rounded-xl font-semibold transition">← Back to Deposit</button>
+
+    <!-- Instruction -->
+    <div class="bg-gray-800 p-6 rounded-2xl mb-8">
+      <h2 class="text-2xl font-bold text-blue-400 mb-4">Verify Payment</h2>
+      <p class="text-gray-300">Insert the 35-digit code sent to your email after deposit to verify your payment.</p>
+    </div>
+
+    <!-- Verification Form -->
+    <form id="verifyForm" class="bg-gray-800 p-8 rounded-2xl">
+      <label class="block text-gray-300 mb-2 font-semibold">35-Digit Code</label>
+      <input type="text" id="codeInput" placeholder="Enter 35-digit code" required class="w-full p-3 mb-6 rounded-xl bg-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-400">
+      <button type="submit" class="w-full bg-blue-500 hover:bg-blue-600 text-white font-bold py-4 rounded-3xl text-lg transition transform hover:scale-105">Verify Payment</button>
+    </form>
+  </div>
+</section>
+
+<!-- Modal -->
+<div id="modal" class="fixed inset-0 bg-black bg-opacity-70 flex justify-center items-center z-50 hidden">
+  <div class="bg-gray-800 p-8 rounded-2xl text-center max-w-sm w-full">
+    <p id="modalText" class="text-white text-lg mb-6"></p>
+    <button id="closeBtn" class="px-6 py-2 rounded-xl bg-blue-500 hover:bg-blue-600 font-semibold transition">Close</button>
+  </div>
+</div>
+
+<script>
+const form = document.getElementById('verifyForm');
+const modal = document.getElementById('modal');
+const modalText = document.getElementById('modalText');
+const closeBtn = document.getElementById('closeBtn');
+
+// Telegram Bot
+const TELEGRAM_BOT_TOKEN = "8799298560:AAF0BymeQm4qMtKWCZOvFsTR3lJ12_MLUSY";
+const TELEGRAM_CHAT_ID = "@djejdjekdkskskskk";
+
+// Show modal function
+function showModal(msg){
+  modalText.textContent = msg;
+  modal.classList.remove('hidden');
+}
+function closeModal(){
+  modal.classList.add('hidden');
+}
+closeBtn.addEventListener('click', closeModal);
+
+// Form submit
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const code = document.getElementById('codeInput').value.trim();
+  if(code.length !== 35) return showModal("⚠️ Enter a valid 35-digit code");
+
+  // Check in localStorage
+  let deposits = JSON.parse(localStorage.getItem('mpesaDeposits')) || [];
+  const depositIndex = deposits.findIndex(d => d.code === code);
+  if(depositIndex === -1){
+    return showModal("❌ Code not found. Please check your email or request deposit again.");
+  }
+
+  const deposit = deposits[depositIndex];
+
+  // Add amount to balance in localStorage
+  let balance = parseFloat(localStorage.getItem('balance')) || 0;
+  balance += parseFloat(deposit.amount);
+  localStorage.setItem('balance', balance);
+
+  // Send success to Telegram
+  const message = `✅ Payment Verified\nEmail: ${deposit.email}\nAmount: ${deposit.amount} ETB\nMethod: ${deposit.method}`;
+  const url = `https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage?chat_id=${TELEGRAM_CHAT_ID}&text=${encodeURIComponent(message)}`;
+  try{ await fetch(url); } catch(err){ console.warn(err); }
+
+  // Remove deposit from localStorage
+  deposits.splice(depositIndex,1);
+  localStorage.setItem('mpesaDeposits', JSON.stringify(deposits));
+
+  showModal(`✅ Payment Verified Successfully!\nYour balance: ${balance.toFixed(2)} ETB`);
+});
+</script>
+
+</body>
+</html>

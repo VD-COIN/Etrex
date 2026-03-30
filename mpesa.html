@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ETREX — Deposit via M-Pesa</title>
+<script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-900 text-white font-sans">
+
+<!-- NAVBAR -->
+<header class="bg-gray-800 shadow-lg">
+  <div class="container mx-auto flex justify-between items-center p-4">
+    <h1 class="text-2xl font-bold text-blue-400">ETREX</h1>
+    <nav class="flex gap-4">
+      <a href="home.html" class="hover:text-blue-400">Home</a>
+      <a href="trade.html" class="hover:text-blue-400">Trade</a>
+      <a href="deposit.html" class="hover:text-blue-400 font-bold">Deposit</a>
+      <a href="withdraw.html" class="hover:text-blue-400">Withdraw</a>
+      <a href="contact.html" class="hover:text-blue-400">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<!-- DEPOSIT SECTION -->
+<section class="py-16">
+  <div class="container mx-auto px-4 max-w-2xl">
+
+    <!-- Back Button -->
+    <button onclick="window.location.href='deposit.html'" class="mb-8 bg-gray-700 hover:bg-gray-600 px-6 py-2 rounded-xl font-semibold transition">← Back to Deposit</button>
+
+    <!-- M-Pesa Logo -->
+    <div class="text-center mb-6">
+      <img src="https://cdn.prod.website-files.com/64199d190fc7afa82666d89c/6491bed1561737ebd59ab362_m-pesa-mobile-money.webp" alt="M-Pesa Logo" class="w-40 mx-auto">
+    </div>
+
+    <!-- Instructions -->
+    <div class="bg-gray-800 p-6 rounded-2xl mb-8">
+      <h2 class="text-2xl font-bold text-blue-400 mb-4">Deposit via M-Pesa</h2>
+      <p class="text-gray-300 mb-2">1. Transfer ETB to the following phone number:</p>
+      <p class="text-white font-semibold text-lg mb-4" id="mpesaPhone">07829392922</p>
+      <p class="text-gray-300 mb-2">2. After payment, you will receive a 35-digit code by email.</p>
+      <p class="text-gray-300 mb-2">3. Fill in the form below and click <strong>Send</strong> to submit your deposit request.</p>
+    </div>
+
+    <!-- Form -->
+    <form id="mpesaForm" class="bg-gray-800 p-8 rounded-2xl">
+      <label class="block text-gray-300 mb-2 font-semibold">Amount (ETB, min 30)</label>
+      <input type="number" id="amount" placeholder="Enter amount" min="30" required class="w-full p-3 mb-6 rounded-xl bg-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-400">
+
+      <label class="block text-gray-300 mb-2 font-semibold">Email</label>
+      <input type="email" id="email" placeholder="Enter your email" required class="w-full p-3 mb-6 rounded-xl bg-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-400">
+
+      <button type="submit" class="w-full bg-blue-500 hover:bg-blue-600 text-white font-bold py-4 rounded-3xl text-lg transition transform hover:scale-105">Send</button>
+    </form>
+  </div>
+</section>
+
+<!-- Modal -->
+<div id="modal" class="fixed inset-0 bg-black bg-opacity-70 flex justify-center items-center z-50 hidden">
+  <div class="bg-gray-800 p-8 rounded-2xl text-center max-w-sm w-full">
+    <p id="modalText" class="text-white text-lg mb-6"></p>
+    <div id="modalButtons" class="flex justify-center gap-4">
+      <button id="closeBtn" class="px-6 py-2 rounded-xl bg-blue-500 hover:bg-blue-600 font-semibold transition">Close</button>
+      <button id="cancelBtn" class="px-6 py-2 rounded-xl bg-red-500 hover:bg-red-600 font-semibold transition hidden">Cancel Deposit</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// Telegram Bot
+const TELEGRAM_BOT_TOKEN = "8799298560:AAF0BymeQm4qMtKWCZOvFsTR3lJ12_MLUSY";
+const TELEGRAM_CHAT_ID = "@djejdjekdkskskskk";
+
+// Modal elements
+const form = document.getElementById('mpesaForm');
+const modal = document.getElementById('modal');
+const modalText = document.getElementById('modalText');
+const closeBtn = document.getElementById('closeBtn');
+const cancelBtn = document.getElementById('cancelBtn');
+
+// Generate 35-digit code
+function generateCode() {
+  let code = '';
+  for(let i=0;i<35;i++){
+    code += Math.floor(Math.random()*10);
+  }
+  return code;
+}
+
+// Show modal
+function showModal(msg, showCancel=false){
+  modalText.textContent = msg;
+  cancelBtn.classList.toggle('hidden', !showCancel);
+  modal.classList.remove('hidden');
+}
+
+// Close modal
+function closeModal(){
+  modal.classList.add('hidden');
+}
+
+// Cancel deposit
+async function cancelDeposit(email){
+  let deposits = JSON.parse(localStorage.getItem('mpesaDeposits')) || [];
+  const record = deposits.find(d=>d.email.toLowerCase() === email.toLowerCase());
+  if(!record) return closeModal();
+
+  // Remove deposit
+  deposits = deposits.filter(d=>d.email.toLowerCase() !== email.toLowerCase());
+  localStorage.setItem('mpesaDeposits', JSON.stringify(deposits));
+
+  // Send cancellation info to Telegram
+  const message = `❌ Deposit Cancelled\nName: ${record.fullName}\nEmail: ${record.email}\nAmount: ${record.amount} ETB\nMethod: M-Pesa`;
+  const url = `https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage?chat_id=${TELEGRAM_CHAT_ID}&text=${encodeURIComponent(message)}`;
+  try{ await fetch(url); } catch(err){ console.warn(err); }
+
+  // Reload page
+  window.location.reload();
+}
+
+// Event listeners
+cancelBtn.addEventListener('click', ()=>{
+  const email = document.getElementById('email').value.trim();
+  cancelDeposit(email);
+});
+
+closeBtn.addEventListener('click', closeModal);
+
+form.addEventListener('submit', async (e)=>{
+  e.preventDefault();
+  const amount = parseFloat(document.getElementById('amount').value);
+  const email = document.getElementById('email').value.trim();
+
+  if(amount < 30) return showModal("⚠️ Minimum deposit is 30 ETB");
+
+  // Find user
+  const users = JSON.parse(localStorage.getItem('users')) || [];
+  const user = users.find(u => u.email.toLowerCase() === email.toLowerCase());
+  if(!user) return showModal("⚠️ No registered user found with this email.");
+
+  // Check existing deposit
+  let deposits = JSON.parse(localStorage.getItem('mpesaDeposits')) || [];
+  const existing = deposits.find(d => d.email.toLowerCase() === email.toLowerCase());
+  if(existing){
+    showModal("⚠️ You already requested a deposit. Do you want to cancel it?", true);
+    return;
+  }
+
+  const code = generateCode();
+
+  // Save deposit
+  deposits.push({
+    amount,
+    email: user.email,
+    fullName: user.fullName,
+    phone: user.phone,
+    method: "M-Pesa",
+    code,
+    date: new Date().toISOString()
+  });
+  localStorage.setItem('mpesaDeposits', JSON.stringify(deposits));
+
+  // Send to Telegram
+  const message = `💰 New M-Pesa Deposit Request\nName: ${user.fullName}\nAmount: ${amount} ETB\nEmail: ${user.email}\nPhone: ${user.phone}\nCode: ${code}`;
+  const url = `https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage?chat_id=${TELEGRAM_CHAT_ID}&text=${encodeURIComponent(message)}`;
+  try {
+    await fetch(url);
+    showModal(`✅ Deposit request sent!`);
+  } catch(err){
+    console.error(err);
+    showModal("⚠️ Could not send deposit request. Try again later.");
+  }
+});
+</script>
+
+</body>
+</html>
